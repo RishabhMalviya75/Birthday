@@ -93,7 +93,7 @@ No build tools or installation needed!
 ### Running Locally
 1. Clone or download this repository:
    ```bash
-   git clone https://github.com/saklincodes/secret-birthday-gift.git
+   git clonegit https://github.com/RishabhMalviya75/Birthday.git
    ```
 2. Navigate into the project folder:
    ```bash
@@ -153,13 +153,7 @@ const LETTER_SECTIONS = [
 
 Feel free to fork this repository, add your own twists, or submit issues and pull requests to improve the experience.
 
----
 
-## 👨‍💻 Author
-
-Created with 💖 by **[@saklincodes](https://github.com/saklincodes)**
-
----
 
 ## 📄 License
 
