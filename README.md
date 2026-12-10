@@ -90,14 +90,21 @@ secret-birthday-gift/
 
 No build tools or installation needed!
 
+### Deploy on Vercel
+This project is a static site, so no build step is needed:
+1. Push the repository to GitHub.
+2. In [Vercel](https://vercel.com/new), import the repository.
+3. Use **Framework Preset: Other**, leave **Build Command** empty and set **Output Directory** to `.`.
+4. Click **Deploy** — your gift will be live on a `*.vercel.app` URL.
+
 ### Running Locally
 1. Clone or download this repository:
    ```bash
-   git clonegit https://github.com/RishabhMalviya75/Birthday.git
+   git clone https://github.com/RishabhMalviya75/Birthday.git
    ```
 2. Navigate into the project folder:
    ```bash
-   cd secret-birthday-gift
+   cd Birthday
    ```
 3. Open `index.html` directly in your favorite web browser (Chrome, Edge, Firefox, Safari).
    * Or use VS Code's **Live Server** extension for the best local development experience.
@@ -109,9 +116,9 @@ No build tools or installation needed!
 You can easily adapt this project for your loved one:
 
 ### 1. Change the 4-Digit Passcode
-Open `script.js` and edit line 57:
+Open `script.js` and edit the `TARGET_PASSCODE` line:
 ```javascript
-const TARGET_PASSCODE = "2005"; // Set your desired 4-digit code (e.g. birth year or date)
+const TARGET_PASSCODE = "1212"; // Set your desired 4-digit code (e.g. birth year or date)
 ```
 
 ### 2. Replace Memory Photos
@@ -152,8 +159,6 @@ const LETTER_SECTIONS = [
 ## 💖 Contributing & Feedback
 
 Feel free to fork this repository, add your own twists, or submit issues and pull requests to improve the experience.
-
-
 
 ## 📄 License
 
