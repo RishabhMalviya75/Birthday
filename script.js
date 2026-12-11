@@ -38,11 +38,17 @@ function playTick() {}
 function playKeyClick() {}
 function playMidnightChime() {}
 
+/* ─── VIEWPORT CAPABILITY FLAGS ─── */
+const COMPACT_LAYOUT = window.matchMedia('(max-width: 768px)');
+const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)');
+
 /* ─── INTIMATE CANDLELIGHT MOTES & ROSE PETALS ─── */
 (function createBackground() {
   const bg = document.getElementById('bg-ambient');
   if (!bg) return;
-  for (let i = 0; i < 16; i++) {
+  // ~35% fewer decorative particles on phones, identical look otherwise.
+  const ambientCount = COMPACT_LAYOUT.matches ? 10 : 16;
+  for (let i = 0; i < ambientCount; i++) {
     const m = document.createElement('div');
     m.className = 'candle-mote';
     const msz = Math.random() * 5 + 3;
@@ -50,7 +56,7 @@ function playMidnightChime() {}
     bg.appendChild(m);
   }
   const colors = ['#8a1528','#6b0f1d','#a82035','#4f0b15'];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < ambientCount; i++) {
     const p = document.createElement('div');
     p.className = 'petal';
     p.style.cssText = `left:${Math.random()*105}%;width:${Math.random()*12+10}px;height:${Math.random()*14+12}px;background:${colors[Math.floor(Math.random()*colors.length)]};--pd:${Math.random()*4+5}s;--pdelay:-${Math.random()*7}s;`;
@@ -705,23 +711,42 @@ function triggerMidnight() {
   setTimeout(() => {
     document.getElementById('quiz-screen').classList.add('show');
   }, 1000);
+  // Wait for the quiz fade-in to finish, then stop the (now fully covered)
+  // ambient motes/petals on phones. Desktop keeps them running.
+  if (COMPACT_LAYOUT.matches) {
+    setTimeout(() => document.body.classList.add('ambient-paused'), 1900);
+  }
 }
 
 /* ─── CONFETTI SYSTEM ─── */
 function launchConfetti() {
   const colors = ['#ff6b9d','#ffd700','#ff4db8','#00bcd4','#69f0ae','#ff5722'];
-  for (let i = 0; i < 80; i++) {
+  // ~35% fewer pieces on phones so the GPU stays at 60fps.
+  const pieceCount = Math.round(80 * (COMPACT_LAYOUT.matches ? 0.65 : 1));
+  const batch = [];
+  for (let i = 0; i < pieceCount; i++) {
     const c = document.createElement('div');
     c.className = 'confetti-piece';
     const sz = Math.random() * 10 + 7;
     c.style.cssText = `left:${Math.random()*100}%;top:-20px;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'3px'};--cf-d:${Math.random()*3+2}s;--cf-delay:${Math.random()*2}s;`;
+    c.style.willChange = 'transform, opacity';
+    // Remove the node as soon as it finishes falling so repeated bursts
+    // (passcode, YES/NO, boxes, cake...) never accumulate in the DOM.
+    c.addEventListener('animationend', () => c.remove(), { once: true });
     document.body.appendChild(c);
+    batch.push(c);
   }
+  // Safety net: interrupt/never-fire cases (tab hidden, reduced motion, etc.)
+  setTimeout(() => {
+    for (const el of batch) el.remove();
+  }, 7600);
 }
 
 /* ─── MOUSE TRAIL HEARTS ─── */
 let lastTrail = 0;
 document.addEventListener('mousemove', e => {
+  // Touch-only devices have no hover cursor; skip node churn entirely.
+  if (!FINE_POINTER.matches) return;
   const now = Date.now();
   if (now - lastTrail < 120 || !document.getElementById('curtain-left').classList.contains('open')) return;
   lastTrail = now;
@@ -733,7 +758,7 @@ document.addEventListener('mousemove', e => {
   h.style.top = (e.clientY - 10) + 'px';
   document.body.appendChild(h);
   setTimeout(() => h.remove(), 800);
-});
+}, { passive: true });
 
 /* ─── START ON LOAD ─── */
 startCountdown();

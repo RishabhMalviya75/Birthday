@@ -1661,3 +1661,112 @@ html, body {
     margin-bottom: 14px;
   }
 }
+
+/* ─── MOBILE PERFORMANCE LAYER (≤768px) ───────────────────────────────
+   Desktop rules above stay byte-for-byte identical. These overrides only
+   remove per-frame paint work on phones (live blur, animated filters,
+   animated stroke-width) and pause off-screen decorations, keeping the
+   same palette, layout, timing and every interaction intact. */
+@media (max-width: 768px) {
+  /* 1) Glassmorphism modal: swap live backdrop blur for a slightly more
+        opaque fill of the same tint — visually close, far cheaper. */
+  .gift-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Only the generic reveal modal uses the dark tint fill; the memories,
+     cake and letter overlays paint their own backgrounds. */
+  #gift-modal {
+    background: rgba(40, 5, 18, 0.86);
+  }
+
+  /* 2) This blur filter wraps the ticking clock hands, forcing the whole
+        dial (plus two drop-shadows) to re-rasterize every second. */
+  .clock-housing { filter: none; }
+
+  /* 3) 16 blurred motes = 16 filter passes while they float. */
+  .candle-mote { filter: none; }
+
+  /* 4) Star fields: the drop-shadow is static, but it is re-composited on
+        every twinkle (scale/rotate) frame. Removing it on phones is cheap. */
+  .cameo-star,
+  .card-bg-star,
+  .gift-bg-star,
+  .mem-bg-star,
+  .cake-bg-star,
+  .letter-bg-star,
+  .cameo-decor-star,
+  .title-sparkle-star { filter: none; }
+
+  /* 5) Floating gift boxes / mascot: lighter static shadows instead of the
+        large blurred drop-shadow filters that move every frame. */
+  .heart-box-svg { filter: drop-shadow(0 8px 14px rgba(136, 14, 40, 0.3)); }
+  .mystery-shinchan-frame {
+    box-shadow:
+      0 10px 22px rgba(216, 27, 96, 0.26),
+      0 3px 8px rgba(0, 0, 0, 0.05),
+      inset 0 0 12px rgba(255, 128, 171, 0.16);
+  }
+  .mystery-shinchan-frame:hover {
+    box-shadow: 0 12px 26px rgba(216, 27, 96, 0.32);
+  }
+  /* Hover glow uses a filter; on touch it is either absent or sticky. */
+  .mystery-box-item:hover { filter: none; }
+
+  /* 6) Fairy-light bulbs: opacity-only pulse (was an animated drop-shadow
+        which forced a filter re-render every frame). */
+  .wire-bulb circle {
+    filter: none;
+    animation: bulbGlowOpacity 2s ease-in-out infinite alternate;
+  }
+  @keyframes bulbGlowOpacity {
+    0% { opacity: 0.75; }
+    100% { opacity: 1; }
+  }
+
+  /* 7) Gift-box rays: opacity-only pulse (was animated stroke-width, which
+        triggers a full repaint of the SVG on every frame). */
+  .box-rays line {
+    animation: rayOpacityPulse 2s ease-in-out infinite alternate;
+  }
+  @keyframes rayOpacityPulse {
+    0% { opacity: 0.35; }
+    100% { opacity: 0.95; }
+  }
+
+  /* 8) Give a persistent GPU layer only to elements that are continuously
+        moving (floating boxes + mascot). Everything else stays unpromoted. */
+  .float-box-1,
+  .float-box-2,
+  .float-box-3,
+  .mystery-shinchan-frame { will-change: transform; }
+
+  /* 9) Fully-hidden screens keep animating at opacity 0; pause them so the
+        phone spends nothing on decorations the user cannot see. They resume
+        automatically when the screen/modal is revealed. */
+  #surprise-screen.hidden-screen .card-bg-star,
+  #gift-screen.hidden-screen .gift-bg-star,
+  #gift-screen.hidden-screen .cameo-decor-star,
+  #gift-screen.hidden-screen .mystery-box-item,
+  #gift-screen.hidden-screen .mystery-shinchan-frame,
+  .gift-modal.hidden .mem-bg-star,
+  .gift-modal.hidden .cake-bg-star,
+  .gift-modal.hidden .title-sparkle-star,
+  .gift-modal.hidden .line-deco-element,
+  .gift-modal.hidden .wire-bulb circle,
+  .gift-modal.hidden .click-me-heart-badge,
+  .gift-modal.hidden .balloons-floating,
+  .gift-modal.hidden .flame-wrap,
+  .letter-screen-overlay.hidden .letter-bg-star {
+    animation-play-state: paused;
+  }
+
+  /* 10) Once the quiz screen covers the viewport, the ambient motes/petals
+        are fully occluded but would still animate forever. Paused from JS
+        (body.ambient-paused) only on phones, so the curtain reveal is
+        untouched and desktop keeps them running. */
+  body.ambient-paused .candle-mote,
+  body.ambient-paused .petal {
+    animation-play-state: paused;
+  }
+}
