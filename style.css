@@ -1769,4 +1769,14 @@ html, body {
   body.ambient-paused .petal {
     animation-play-state: paused;
   }
+
+  /* 11) Phones: 100vh resolves to the LARGEST viewport (address bar hidden),
+        so the bottom YES/NO row fell below the visible edge. dvh tracks the
+        actually visible viewport; the vh line stays as a fallback. */
+  #quiz-screen,
+  #surprise-screen,
+  .gingham-stage {
+    height: 100vh;
+    height: 100dvh;
+  }
 }
